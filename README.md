@@ -44,4 +44,18 @@ python benchmark.py
 
 The benchmark generates deterministic synthetic telemetry, writes it to a fresh temporary SQLite database, and reports ingestion throughput and snapshot latency on the current machine.
 
+### Snapshot performance on long histories
+
+WindowWatch uses the existing `(service, start)` index to jump between distinct services.
+In a local benchmark with 300,000 synthetic windows across three services, snapshot responses
+matched the previous query and median response times improved as follows.
+
+| Snapshot | Before | After |
+| --- | ---: | ---: |
+| All services | 28.90 ms | 4.43 ms |
+| One service | 29.79 ms | 3.96 ms |
+
+The timings measure `Store.snapshot()` directly. The service picker still lists services whose
+last windows fall outside the 180 most recent windows.
+
 Maintainer · [muradhub](https://github.com/muradhub)
