@@ -107,11 +107,16 @@ class Store:
         with self.connect() as db:
             db.execute("BEGIN")
             state = dict(db.execute("SELECT * FROM state").fetchone())
-            services = [
-                row[0] for row in db.execute(
-                    "SELECT DISTINCT service FROM windows ORDER BY service"
+            # Seek to the next service in the (service, start) primary-key index.
+            services = [row[0] for row in db.execute("""
+                WITH RECURSIVE service_names(name) AS (
+                    SELECT MIN(service) FROM windows
+                    UNION ALL
+                    SELECT (SELECT MIN(service) FROM windows WHERE service > service_names.name)
+                    FROM service_names WHERE name IS NOT NULL
                 )
-            ]
+                SELECT name FROM service_names WHERE name IS NOT NULL ORDER BY name
+            """)]
             query = "SELECT * FROM windows"
             params = ()
             if service:

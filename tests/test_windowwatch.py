@@ -44,6 +44,17 @@ class WindowWatchTests(unittest.TestCase):
                 self.store.ingest([event("first", 0), invalid])
         self.assertEqual(self.store.snapshot()["windows"], [])
 
+    def test_service_list_includes_services_outside_recent_windows(self):
+        self.assertEqual(self.store.snapshot()["services"], [])
+        self.store.ingest([event("archive", 0, service="archive")])
+        self.store.ingest([event(str(minute), minute * 60) for minute in range(1, 181)])
+        self.store.ingest([event("expired", 0, service="late-only")])
+
+        snapshot = Store(self.path).snapshot("api")
+        self.assertEqual(snapshot["services"], ["api", "archive"])
+        self.assertEqual(len(snapshot["windows"]), 180)
+        self.assertTrue(all(window["service"] == "api" for window in snapshot["windows"]))
+
     def test_concurrent_retry_counts_once(self):
         with ThreadPoolExecutor(max_workers=8) as executor:
             results = list(executor.map(
