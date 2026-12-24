@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WindowWatch · Stream observatory</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="/">Window<span>Watch</span></a>
+      <button id="replay">Load demo stream</button>
+    </div>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="title">
+      <div>
+        <h1 id="title">Stream observatory</h1>
+        <p>Inspect service latency and errors in one-minute event-time windows.</p>
+      </div>
+      <label>Service
+        <select id="service"><option value="">All services</option></select>
+      </label>
+    </section>
+    <p id="status" role="status"></p>
+    <section class="metrics" aria-label="Ingestion totals across all services">
+      <article><h2>Accepted events</h2><strong id="accepted">—</strong></article>
+      <article><h2>Late arrivals</h2><strong id="late">—</strong></article>
+      <article><h2>Duplicate arrivals</h2><strong id="duplicate">—</strong></article>
+      <article><h2>Watermark · UTC</h2><strong id="watermark">—</strong></article>
+    </section>
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Service timeline</h2>
+          <p>One point per minute. The shaded region shows open windows.</p>
+        </div>
+        <label>Metric
+          <select id="metric">
+            <option value="mean_ms">Mean latency</option>
+            <option value="error_pct">Error rate</option>
+            <option value="requests">Requests</option>
+          </select>
+        </label>
+      </div>
+      <div id="legend" class="legend"></div>
+      <canvas id="timeline" role="img" aria-label="Service timeline. Values are available in the table below."></canvas>
+    </section>
+    <section class="panel">
+      <div class="panel-head">
+        <div><h2>Recent windows</h2><p>Newest first · up to 180 service windows</p></div>
+        <a id="export" href="/api/windows">View JSON</a>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Start · UTC</th><th scope="col">Service</th><th scope="col">Requests</th><th scope="col">Error rate</th><th scope="col">Mean</th><th scope="col">Peak</th><th scope="col">State</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
